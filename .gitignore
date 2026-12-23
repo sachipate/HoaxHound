@@ -10,3 +10,5 @@ target/
 .idea/
 .vscode/
 *.iml
+# Local sample Git repositories
+/sample-repos/login-demo/

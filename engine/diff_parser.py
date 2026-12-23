@@ -1,22 +1,22 @@
 def parse_diff(diff):
-    added_lines = []
-    removed_lines = []
+    changes = {}
+    current_file = None
 
     for line in diff.splitlines():
-        if line.startswith('+') and not line.startswith('+++'):
-            added_lines.append(line)
-        elif line.startswith('-') and not line.startswith('---'):
-            removed_lines.append(line)
+        if line.startswith("diff --git"):
+            parts=line.split(" ")
+            filename=parts[3].removeprefix("b/")
+            current_file=filename
 
-    return added_lines, removed_lines
+            changes[current_file] = {
+                "added": [],
+                "removed": []
+            }
 
-if __name__ == "__main__":
-    sample_diff = """--- a/test.java
-+++ b/test.java
-- assertFalse(result);
-+ assertTrue(result);"""
+        elif current_file is not None:
+            if line.startswith('+') and not line.startswith('+++'):
+                changes[current_file]["added"].append(line)
+            elif line.startswith('-') and not line.startswith('---'):
+                changes[current_file]["removed"].append(line)
 
-    added, removed = parse_diff(sample_diff)
-
-    print("Added:", added)
-    print("Removed:", removed)
+    return changes

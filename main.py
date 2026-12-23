@@ -8,10 +8,15 @@ diff=get_diff(
     )
 
 if diff is not None:
-    added_lines, removed_lines=parse_diff(diff)
+    changes=parse_diff(diff)
 
-    for line in added_lines:
-        print(line)
+    for filename, file_changes in changes.items():
+        print(f"\nFile: {filename}")
 
-    for line in removed_lines:
-        print(line)
+        print("Added lines:")
+        for line in file_changes["added"]:
+            print(line)
+
+        print("Removed lines:")
+        for line in file_changes["removed"]:
+            print(line)
