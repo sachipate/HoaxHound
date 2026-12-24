@@ -15,8 +15,8 @@ if diff is not None:
 
         print("Added lines:")
         for line in file_changes["added"]:
-            print(line)
+            print(f"Line {line['line_number']}: +{line['content']}")
 
         print("Removed lines:")
         for line in file_changes["removed"]:
-            print(line)
+            print(f"Line {line['line_number']}: -{line['content']}")
