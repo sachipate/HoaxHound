@@ -1,12 +1,15 @@
 from engine.git_utils import get_diff
 from engine.diff_parser import parse_diff
 from engine.file_classifier import classify_file
+from engine.detector import detect_assertion_reversal
 
 diff=get_diff(
         "sample-repos/login-demo",
         "trusted-baseline",
         "HEAD"
     )
+
+all_findings = []
 
 if diff is not None:
     changes=parse_diff(diff)
@@ -24,3 +27,20 @@ if diff is not None:
         print("Removed lines:")
         for line in file_changes["removed"]:
             print(f"Line {line['line_number']}: -{line['content']}")
+
+            if category == "test":
+                findings = detect_assertion_reversal(
+                    file_changes["added"],
+                    file_changes["removed"]
+                )
+
+                for finding in findings:
+                    finding["file"] = filename
+                    all_findings.append(finding)
+
+print("\nSuspicious findings:")
+
+for finding in all_findings:
+    print(finding)
+
+print(f"\nTotal findings: {len(all_findings)}")
