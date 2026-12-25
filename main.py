@@ -1,5 +1,6 @@
 from engine.git_utils import get_diff
 from engine.diff_parser import parse_diff
+from engine.file_classifier import classify_file
 
 diff=get_diff(
         "sample-repos/login-demo",
@@ -12,6 +13,9 @@ if diff is not None:
 
     for filename, file_changes in changes.items():
         print(f"\nFile: {filename}")
+
+        category = classify_file(filename)
+        print(f"Category: {category}")
 
         print("Added lines:")
         for line in file_changes["added"]:
