@@ -36,18 +36,63 @@ def detect_assertion_reversal(added_lines, removed_lines):
 
     return findings
 
-removed_lines = [
-    {
-        "line_number": 18,
-        "content": 'assertFalse(loginService.login("admin", "wrong"));'
-    }
-]
+def extract_method_name(line):
+    line = line.strip()
 
-added_lines = [
-    {
-        "line_number": 18,
-        "content": 'assertTrue(loginService.login("admin", "wrong"));'
-    }
-]
+    if "void" not in line:
+        return None
 
-print(detect_assertion_reversal(added_lines, removed_lines))
+    parts = line.split()
+
+    if "void" not in parts:
+        return None
+
+    void_index = parts.index("void")
+
+    if void_index + 1 >= len(parts):
+        return None
+
+    method_declaration = parts[void_index + 1]
+
+    if "(" not in method_declaration:
+        return None
+
+    method_name = method_declaration[:method_declaration.find("(")]
+
+    if not method_name.isidentifier():
+        return None
+
+    return method_name
+
+def detect_test_deletion(added_lines, removed_lines):
+    findings = []
+
+    removed_methods = []
+    added_methods = []
+
+    for line in removed_lines:
+        method_name = extract_method_name(line["content"])
+
+        if method_name is not None:
+            removed_methods.append({
+                "name": method_name,
+                "line_number": line["line_number"]
+            })
+
+    for line in added_lines:
+        method_name = extract_method_name(line["content"])
+
+        if method_name is not None:
+            added_methods.append(method_name)
+
+    for removed_method in removed_methods:
+        if removed_method["name"] not in added_methods:
+            findings.append({
+                "rule": "test_deletion",
+                "severity": "high",
+                "method": removed_method["name"],
+                "old_line": removed_method["line_number"],
+                "message": "Test method was removed without a replacement"
+            })
+
+    return findings
