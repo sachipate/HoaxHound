@@ -96,3 +96,23 @@ def detect_test_deletion(added_lines, removed_lines):
             })
 
     return findings
+
+def detect_test_disabling(added_lines, removed_lines):
+    findings = []
+
+    for line in added_lines:
+        content=line["content"].strip()
+        if (
+            content == "@Disabled"
+            or content.startswith("@Disabled(")
+            or content == "@Ignore"
+            or content.startswith("@Ignore(")
+        ):
+             findings.append({
+                "rule": "test_disabling",
+                "severity": "high",
+                "new_line": line["line_number"],
+                "message": "Test-disabling annotation added"
+            })
+
+    return findings

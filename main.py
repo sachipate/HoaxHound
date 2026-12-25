@@ -3,6 +3,7 @@ from engine.diff_parser import parse_diff
 from engine.file_classifier import classify_file
 from engine.detector import detect_assertion_reversal
 from engine.detector import detect_test_deletion
+from engine.detector import detect_test_disabling
 
 diff=get_diff(
         "sample-repos/login-demo",
@@ -40,6 +41,15 @@ if diff is not None:
                 all_findings.append(finding)
 
             findings = detect_test_deletion(
+                file_changes["added"],
+                file_changes["removed"]
+            )
+
+            for finding in findings:
+                finding["file"] = filename
+                all_findings.append(finding)
+
+            findings = detect_test_disabling(
                 file_changes["added"],
                 file_changes["removed"]
             )
