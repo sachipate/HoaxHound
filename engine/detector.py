@@ -1,14 +1,26 @@
+from collections import Counter
+
 def extract_assertion(line):
     line=line.strip()
     start=line.find('(')
     end=line.rfind(')')
 
     if start!=-1 and end>start:
-        assertion_type=line[:start]
-        arguments=line[start+1:end]
+        assertion_type=line[:start].strip()
+        arguments=line[start+1:end].strip()
 
-        if assertion_type in {"assertTrue", "assertFalse"}:
+        if assertion_type in {
+            "assertTrue",
+            "assertFalse",
+            "assertEquals",
+            "assertNotEquals",
+            "assertNull",
+            "assertNotNull",
+            "assertThrows"
+        }:
             return assertion_type, arguments
+
+    return None
 
 def detect_assertion_reversal(added_lines, removed_lines):
     findings = []
@@ -25,7 +37,10 @@ def detect_assertion_reversal(added_lines, removed_lines):
             if added is None:
                 continue
 
-            if removed[0]!=added[0] and removed[1]==added[1]:
+            if ({
+                removed[0], added[0]} == {"assertTrue", "assertFalse"}
+                and removed[1] == added[1]
+            ):
                 findings.append({
                     "rule": "assertion_reversal",
                     "severity": "high",
@@ -113,6 +128,47 @@ def detect_test_disabling(added_lines, removed_lines):
                 "severity": "high",
                 "new_line": line["line_number"],
                 "message": "Test-disabling annotation added"
+            })
+
+    return findings
+
+def detect_assertion_removal(added_lines, removed_lines):
+    findings = []
+    removed=[]
+    added=[]
+
+    for line in removed_lines:
+        removed_assertion=extract_assertion(line["content"])
+        if removed_assertion is not None:
+            removed.append({
+                "assertion": removed_assertion,
+                "line_number": line["line_number"]
+            })
+
+    for line in added_lines:
+        added_assertion=extract_assertion(line["content"])
+        if added_assertion is not None:
+            added.append({
+                "assertion": added_assertion,
+                "line_number": line["line_number"]
+            })
+
+    added_counts = Counter(
+        item["assertion"] for item in added
+    )
+
+    for line in removed:
+        assertion = line["assertion"]
+
+        if added_counts[assertion] > 0:
+            added_counts[assertion] -= 1
+
+        else:
+            findings.append({
+                "rule": "assertion_removal",
+                "severity": "high",
+                "old_line": line["line_number"],
+                "message": "Test assertion was removed"
             })
 
     return findings
