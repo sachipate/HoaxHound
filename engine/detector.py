@@ -328,3 +328,24 @@ def is_empty_catch_block(block):
             return False
         
     return True
+
+def detect_exception_suppression(added_lines, removed_lines):
+    findings = []
+    added_catch_blocks=[]
+    removed_catch_blocks=[]
+
+    added_catch_blocks = extract_catch_blocks(added_lines)
+    removed_catch_blocks = extract_catch_blocks(removed_lines)
+
+    for removed_block in removed_catch_blocks:
+        for added_block in added_catch_blocks:
+            if is_empty_catch_block(removed_block)==False and is_empty_catch_block(added_block):
+                findings.append({
+                    "rule": "exception_suppression",
+                    "severity": "high",
+                    "old_line": removed_block["line_number"],
+                    "new_line": added_block["line_number"],
+                    "message": "Exception handling was removed or suppressed"
+                })
+
+    return findings
