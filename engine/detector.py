@@ -267,3 +267,64 @@ def detect_hardcoded_output(added_lines, removed_lines):
             })
 
     return findings
+
+def is_catch_block(line):
+    line = line.strip()
+
+    if line.startswith("}"):
+        line = line[1:].strip()
+
+    return line.startswith("catch (") or line.startswith("catch(")
+
+def extract_catch_blocks(lines):
+    blocks = []
+    current_block = None
+    brace_depth = 0
+    previous_line = None
+
+    for line in lines:
+        content = line["content"].strip()
+        line_number = line["line_number"]
+
+        # Discard incomplete blocks across gaps in the diff
+        if current_block is not None:
+            if line_number != previous_line + 1:
+                current_block = None
+                brace_depth = 0
+
+        if current_block is None:
+            if is_catch_block(content) and "{" in content:
+                body = content.split("{", 1)[1]
+
+                current_block = {
+                    "line_number": line_number,
+                    "body": []
+                }
+
+                brace_depth = 1 + body.count("{") - body.count("}")
+
+                if body.strip():
+                    current_block["body"].append(body)
+
+        else:
+            current_block["body"].append(content)
+            brace_depth += content.count("{") - content.count("}")
+
+        if current_block is not None and brace_depth == 0:
+            blocks.append(current_block)
+            current_block = None
+
+        previous_line = line_number
+
+    return blocks
+
+def is_empty_catch_block(block):
+    for body in block["body"]:
+        line=body.strip()
+
+        if not line or line in {"{", "}"} or line.startswith("//"):
+            continue
+        else:
+            return False
+        
+    return True
