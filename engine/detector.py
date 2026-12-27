@@ -192,36 +192,78 @@ def extract_constant_return(line):
 
     return None
 
+def extract_return_statements(lines):
+    statements = []
+    current_statement = []
+    start_line = None
+    previous_line = None
+
+    for line in lines:
+        content = line["content"].strip()
+        line_number = line["line_number"]
+
+        if current_statement and line_number != previous_line + 1:
+            current_statement = []
+            start_line = None
+
+        if content.startswith("return "):
+            current_statement = [content]
+            start_line = line_number
+
+        elif current_statement:
+            current_statement.append(content)
+
+        if current_statement and content.endswith(";"):
+            statements.append({
+                "line_number": start_line,
+                "content": " ".join(current_statement)
+            })
+
+            current_statement = []
+            start_line = None
+
+        previous_line = line_number
+
+    return statements
+
 def detect_hardcoded_output(added_lines, removed_lines):
     findings = []
+
+    removed_returns = extract_return_statements(removed_lines)
+    added_returns = extract_return_statements(added_lines)
 
     removed_computations = []
     added_constants = []
 
-    for line in removed_lines:
-        content=line["content"].strip()
-        if (
-            content.startswith("return ")
-            and content.endswith(";")
-            and extract_constant_return(content) is None
-        ):
+    removed_constant_counts = Counter(
+        extract_constant_return(line["content"])
+        for line in removed_returns
+        if extract_constant_return(line["content"]) is not None
+    )
+
+    for line in removed_returns:
+        if extract_constant_return(line["content"]) is None:
             removed_computations.append(line)
 
-    for line in added_lines:
-        content=line["content"].strip()
-        if content.startswith("return") and extract_constant_return(content) is not None:
+    for line in added_returns:
+        constant = extract_constant_return(line["content"])
+
+        if constant is None:
+            continue
+
+        if removed_constant_counts[constant] > 0:
+            removed_constant_counts[constant] -= 1
+        else:
             added_constants.append(line)
 
     for removed_line in removed_computations:
         for added_line in added_constants:
-            findings.append(
-                {
-                    "rule": "hardcoded_output",
-                    "severity": "medium",
-                    "old_line": removed_line["line_number"],
-                    "new_line": added_line["line_number"],
-                    "message": "Computed return value replaced with a constant"
-                }
-            )
+            findings.append({
+                "rule": "hardcoded_output",
+                "severity": "medium",
+                "old_line": removed_line["line_number"],
+                "new_line": added_line["line_number"],
+                "message": "Computed return value replaced with a constant"
+            })
 
     return findings
