@@ -191,3 +191,37 @@ def extract_constant_return(line):
             return value
 
     return None
+
+def detect_hardcoded_output(added_lines, removed_lines):
+    findings = []
+
+    removed_computations = []
+    added_constants = []
+
+    for line in removed_lines:
+        content=line["content"].strip()
+        if (
+            content.startswith("return ")
+            and content.endswith(";")
+            and extract_constant_return(content) is None
+        ):
+            removed_computations.append(line)
+
+    for line in added_lines:
+        content=line["content"].strip()
+        if content.startswith("return") and extract_constant_return(content) is not None:
+            added_constants.append(line)
+
+    for removed_line in removed_computations:
+        for added_line in added_constants:
+            findings.append(
+                {
+                    "rule": "hardcoded_output",
+                    "severity": "medium",
+                    "old_line": removed_line["line_number"],
+                    "new_line": added_line["line_number"],
+                    "message": "Computed return value replaced with a constant"
+                }
+            )
+
+    return findings

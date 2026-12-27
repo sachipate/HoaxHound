@@ -5,6 +5,7 @@ from engine.detector import detect_assertion_reversal
 from engine.detector import detect_test_deletion
 from engine.detector import detect_test_disabling
 from engine.detector import detect_assertion_removal
+from engine.detector import detect_hardcoded_output
 
 diff=get_diff(
         "sample-repos/login-demo",
@@ -67,6 +68,16 @@ if diff is not None:
             for finding in findings:
                 finding["file"] = filename
                 all_findings.append(finding)
+
+            if category == "source":
+                findings = detect_hardcoded_output(
+                    file_changes["added"],
+                    file_changes["removed"]
+                )
+
+                for finding in findings:
+                    finding["file"] = filename
+                    all_findings.append(finding)
 
 print("\nSuspicious findings:")
 
