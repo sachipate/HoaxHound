@@ -172,3 +172,22 @@ def detect_assertion_removal(added_lines, removed_lines):
             })
 
     return findings
+
+def extract_constant_return(line):
+    line=line.strip()
+
+    if line.startswith("return ") and line.endswith(";"):
+        value = line[len("return "):-1].strip()
+        try:
+            float(value)
+            return value
+        except ValueError:
+            pass
+
+        if value in {"true", "false", "null"}:
+            return value
+
+        if value.startswith('"') and value.endswith('"'):
+            return value
+
+    return None
