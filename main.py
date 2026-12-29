@@ -6,10 +6,11 @@ from engine.detector import detect_test_deletion
 from engine.detector import detect_test_disabling
 from engine.detector import detect_assertion_removal
 from engine.detector import detect_hardcoded_output
+from engine.detector import detect_exception_suppression
 
 diff = get_diff(
     "sample-repos/login-demo",
-    "trusted-baseline-clean",
+    "trusted-baseline-exception",
     "HEAD"
 )
 
@@ -75,8 +76,17 @@ if diff is not None:
                 file_changes["removed"]
             )
 
+            exception_findings = detect_exception_suppression(
+                file_changes["added"],
+                file_changes["removed"]
+            )
+
             for finding in findings:
                 finding["file"] = filename
+                all_findings.append(finding)
+
+            for finding in exception_findings:
+                finding["file"]=filename
                 all_findings.append(finding)
                 
 print("\nSuspicious findings:")
