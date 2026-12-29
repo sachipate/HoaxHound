@@ -28,7 +28,9 @@ def parse_diff(diff):
 
             changes[current_file] = {
                 "added": [],
-                "removed": []
+                "removed": [],
+                "context": [],
+                "hunks": []
             }
         
         elif current_file is not None:
@@ -46,6 +48,11 @@ def parse_diff(diff):
 
             elif in_hunk:
                 if line.startswith(" "):
+                    changes[current_file]["context"].append({
+                        "old_line_number": old_line,
+                        "new_line_number": new_line,
+                        "content": line[1:]
+                    })
                     old_line += 1
                     new_line += 1
 
