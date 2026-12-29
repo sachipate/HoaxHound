@@ -1,0 +1,48 @@
+import unittest
+import tempfile
+import subprocess
+from pathlib import Path
+from engine.git_utils import get_diff
+
+class TestGitUtils(unittest.TestCase):
+    def setUp(self):
+        self.temp_dir = tempfile.TemporaryDirectory()
+        self.repo_path = Path(self.temp_dir.name)
+
+        run_git(self.repo_path, "init")
+
+        run_git(self.repo_path, "config", "user.name", "HoaxHound Test")
+        run_git(self.repo_path, "config", "user.email", "test@hoaxhound.local")
+
+        example_path = self.repo_path / "example.py"
+        example_path.write_text('print("original")\n', encoding="utf-8")
+
+        run_git(self.repo_path, "add", "example.py")
+        run_git(self.repo_path, "commit", "-m", "Initial commit")
+
+        self.baseline = run_git(self.repo_path, "rev-parse", "HEAD").strip()
+
+    def tearDown(self):
+        self.temp_dir.cleanup()
+
+    def test_committed_comparison(self):
+        example_path = self.repo_path / "example.py"
+        example_path.write_text('print("modified")\n')
+
+        run_git(self.repo_path, "add", "example.py")
+        run_git(self.repo_path, "commit", "-m", "Update example.py")
+
+        diff = get_diff(self.repo_path, self.baseline, "HEAD")
+
+        self.assertIn('-print("original")', diff)
+        self.assertIn('+print("modified")', diff)
+
+
+def run_git(repo_path, *args):
+    result = subprocess.run(
+        ["git", "-C", str(repo_path), *args],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    return result.stdout
