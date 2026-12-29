@@ -41,11 +41,27 @@ def parse_diff(diff):
                 old_line_start = parts[1].removeprefix("-")
                 parts_old_line = old_line_start.split(",")
                 old_line = int(parts_old_line[0])
+                if len(parts_old_line)>1:
+                    old_count=int(parts_old_line[1])
+                else:
+                    old_count=1
     
                 new_line_start = parts[2].removeprefix("+")
                 parts_new_line = new_line_start.split(",")
                 new_line = int(parts_new_line[0])
 
+                if len(parts_new_line)>1:
+                    new_count=int(parts_new_line[1])
+                else:
+                    new_count=1
+
+                changes[current_file]["hunks"].append({
+                    "old_start": old_line,
+                    "old_count": old_count,
+                    "new_start": new_line,
+                    "new_count": new_count
+                })
+                
             elif in_hunk:
                 if line.startswith(" "):
                     changes[current_file]["context"].append({
