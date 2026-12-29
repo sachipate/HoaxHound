@@ -6,9 +6,10 @@ __pycache__/
 .vscode/
 .pytest_cache/
 .DS_Store
-target/
-.idea/
-.vscode/
 *.iml
+
 # Local sample Git repositories
 /sample-repos/login-demo/
+
+# Root-level Maven build artifacts
+/target/
