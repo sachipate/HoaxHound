@@ -65,6 +65,10 @@ class TestGitUtils(unittest.TestCase):
 
         self.assertEqual("", diff)
 
+    def test_invalid_comparison_target(self):
+        with self.assertRaises(ValueError):
+            get_diff(self.repo_path, self.baseline, target="invalid")
+
 def run_git(repo_path, *args):
     result = subprocess.run(
         ["git", "-C", str(repo_path), *args],
