@@ -2,7 +2,7 @@ import unittest
 import tempfile
 import subprocess
 from pathlib import Path
-from engine.git_utils import get_diff
+from engine.git_utils import get_diff, get_file_at_commit
 
 class TestGitUtils(unittest.TestCase):
     def setUp(self):
@@ -59,7 +59,7 @@ class TestGitUtils(unittest.TestCase):
 
     def test_commit_mode_ignores_uncommitted_changes(self):
         example_path=self.repo_path/"example.py"
-        example_path.write_text('print("modified)\n', encoding="utf-8")
+        example_path.write_text('print("modified")\n', encoding="utf-8")
 
         diff=get_diff(self.repo_path, self.baseline, target="commit")
 
@@ -68,6 +68,14 @@ class TestGitUtils(unittest.TestCase):
     def test_invalid_comparison_target(self):
         with self.assertRaises(ValueError):
             get_diff(self.repo_path, self.baseline, target="invalid")
+
+    def test_get_file_at_commit(self):
+        example_path=self.repo_path/"example.py"
+        example_path.write_text('print("modified")\n', encoding="utf-8")
+
+        text=get_file_at_commit(self.repo_path, self.baseline, "example.py")
+
+        self.assertEqual('print("original")\n', text)
 
 def run_git(repo_path, *args):
     result = subprocess.run(
