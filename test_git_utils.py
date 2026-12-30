@@ -46,6 +46,17 @@ class TestGitUtils(unittest.TestCase):
         self.assertIn('-print("original")', diff)
         self.assertIn('+print("working tree change")', diff)
 
+    def test_staged_comparison(self):
+        example_path=self.repo_path/"example.py"
+        example_path.write_text('print("modified")\n', encoding="utf-8")
+
+        run_git(self.repo_path, "add", "example.py")
+
+        diff=get_diff(self.repo_path, self.baseline, target="working-tree")
+        
+        self.assertIn('-print("original")', diff)
+        self.assertIn('+print("modified")', diff)
+
 def run_git(repo_path, *args):
     result = subprocess.run(
         ["git", "-C", str(repo_path), *args],
