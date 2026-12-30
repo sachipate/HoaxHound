@@ -1,15 +1,24 @@
 import subprocess
 
-def get_diff(repo_path, baseline, candidate="HEAD"):
+def get_diff(repo_path, baseline, candidate="HEAD", target="commit"):
+    if target == "commit":
+        command=["git", "diff", baseline, candidate, "--"]
+
+    elif target == "working-tree":
+        command=["git", "diff", baseline, "--"]
+
+    else:
+        raise ValueError("Invalid comparison target")
+    
     try:
         result = subprocess.run(
-            ["git", "diff", baseline, candidate],
-            timeout=30,
-            check=True,
+            command,
+            cwd=repo_path,
             capture_output=True,
             text=True,
-            cwd=repo_path,
-        )
+            check=True,
+            timeout=30
+            )
         return result.stdout
 
     except subprocess.CalledProcessError as e:
