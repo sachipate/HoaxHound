@@ -31,6 +31,7 @@ def get_diff(repo_path, baseline, candidate="HEAD", target="commit"):
         print("Command takes too long")
 
 def get_file_at_commit(repo_path, commit, file_path):
+    commit = resolve_commit(repo_path, commit)
     command = ["git", "show", f"{commit}:{file_path}"]
 
     try:

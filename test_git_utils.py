@@ -83,8 +83,12 @@ class TestGitUtils(unittest.TestCase):
         self.assertIsNone(text)
 
     def test_get_file_at_invalid_commit(self):
-        text=get_file_at_commit(self.repo_path, "nonexistent-commit", "example.py")
-        self.assertIsNone(text)
+        with self.assertRaises(GitOperationError):
+            get_file_at_commit(
+                self.repo_path,
+                "nonexistent-commit",
+                "example.py"
+            )
 
     def test_get_empty_file_at_commit(self):
         empty_path=self.repo_path/"empty.py"
