@@ -77,6 +77,10 @@ class TestGitUtils(unittest.TestCase):
 
         self.assertEqual('print("original")\n', text)
 
+    def test_get_missing_file_at_commit(self):
+        text=get_file_at_commit(self.repo_path, self.baseline, "nonexistent.py")
+        self.assertIsNone(text)
+
 def run_git(repo_path, *args):
     result = subprocess.run(
         ["git", "-C", str(repo_path), *args],
