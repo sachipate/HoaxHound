@@ -45,14 +45,19 @@ def get_file_at_commit(repo_path, commit, file_path):
             )
         return result.stdout
 
-    except subprocess.CalledProcessError:
-        print("Invalid Git reference or failed Git command")
+    except subprocess.CalledProcessError as e:
+        error_message=e.stderr or ""
+
+        if "does not exist in" in error_message or "exists on disk, but not in" in error_message:
+            return None
+        
+        raise GitOperationError(f"Failed to retrieve {file_path} from commit {commit}") from e
 
     except FileNotFoundError:
-        print("Git executable or repository directory not found")
+        raise GitOperationError("Git executable or repository directory not found")
 
     except subprocess.TimeoutExpired:
-        print("Command takes too long")
+        raise GitOperationError("Command takes too long")
 
 class GitOperationError(Exception):
     pass
