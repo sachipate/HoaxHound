@@ -3,6 +3,7 @@ import tempfile
 import subprocess
 from pathlib import Path
 from engine.git_utils import get_diff, get_file_at_commit
+from engine.git_utils import GitOperationError, resolve_commit
 
 class TestGitUtils(unittest.TestCase):
     def setUp(self):
@@ -109,10 +110,19 @@ class TestGitUtils(unittest.TestCase):
         self.assertEqual('print("original")\n', original_contents)
         self.assertEqual('print("modified")\n', modified_contents)
 
-    # Stage and commit the modified file
-    # Retrieve original contents using self.baseline
-    # Retrieve modified contents using HEAD
-    # Assert both contents independently
+    def test_resolve_head(self):
+        resolved = resolve_commit(self.repo_path, "HEAD")
+
+        self.assertEqual(self.baseline, resolved)
+
+    def resolve_commit_hash(self):
+        resolved = resolve_commit(self.repo_path, self.baseline)
+
+        self.assertEqual(self.baseline, resolved)
+
+    def test_resolve_invalid_commit(self):
+        with self.assertRaises(GitOperationError):
+            resolve_commit(self.repo_path, "nonexistent-commit")
 
 def run_git(repo_path, *args):
     result = subprocess.run(

@@ -52,3 +52,29 @@ def get_file_at_commit(repo_path, commit, file_path):
 
     except subprocess.TimeoutExpired:
         print("Command takes too long")
+
+class GitOperationError(Exception):
+    pass
+
+def resolve_commit(repo_path, commit):
+    command=["git", "rev-parse", "--verify", "--end-of-options", f"{commit}^{{commit}}"]
+
+    try:
+        result = subprocess.run(
+            command,
+            cwd=repo_path,
+            capture_output=True,
+            text=True,
+            check=True,
+            timeout=30
+            )
+        return result.stdout.strip()
+
+    except subprocess.CalledProcessError as e:
+        raise GitOperationError("Invalid commit reference or Git command failure") from e
+
+    except FileNotFoundError as e:
+        raise GitOperationError("Git executable or repository directory not found") from e
+
+    except subprocess.TimeoutExpired as e:
+        raise GitOperationError("Command takes too long") from e
