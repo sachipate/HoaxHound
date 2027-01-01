@@ -96,6 +96,24 @@ class TestGitUtils(unittest.TestCase):
 
         self.assertEqual("", contents)
 
+    def test_get_file_at_different_commits(self):
+        example_path=self.repo_path/"example.py"
+        example_path.write_text('print("modified")\n', encoding="utf-8")
+
+        run_git(self.repo_path, "add", "example.py")
+        run_git(self.repo_path, "commit", "-m", "Change example.py")
+
+        original_contents=get_file_at_commit(self.repo_path, self.baseline, "example.py")
+        modified_contents=get_file_at_commit(self.repo_path, "HEAD", "example.py")
+
+        self.assertEqual('print("original")\n', original_contents)
+        self.assertEqual('print("modified")\n', modified_contents)
+
+    # Stage and commit the modified file
+    # Retrieve original contents using self.baseline
+    # Retrieve modified contents using HEAD
+    # Assert both contents independently
+
 def run_git(repo_path, *args):
     result = subprocess.run(
         ["git", "-C", str(repo_path), *args],
