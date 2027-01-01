@@ -85,6 +85,17 @@ class TestGitUtils(unittest.TestCase):
         text=get_file_at_commit(self.repo_path, "nonexistent-commit", "example.py")
         self.assertIsNone(text)
 
+    def test_get_empty_file_at_commit(self):
+        empty_path=self.repo_path/"empty.py"
+        empty_path.write_text("")
+
+        run_git(self.repo_path, "add", "empty.py")
+        run_git(self.repo_path, "commit", "-m", "Add empty file")
+
+        contents=get_file_at_commit(self.repo_path, "HEAD", "empty.py")
+
+        self.assertEqual("", contents)
+
 def run_git(repo_path, *args):
     result = subprocess.run(
         ["git", "-C", str(repo_path), *args],
