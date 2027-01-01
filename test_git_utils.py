@@ -81,6 +81,10 @@ class TestGitUtils(unittest.TestCase):
         text=get_file_at_commit(self.repo_path, self.baseline, "nonexistent.py")
         self.assertIsNone(text)
 
+    def test_get_file_at_invalid_commit(self):
+        text=get_file_at_commit(self.repo_path, "nonexistent-commit", "example.py")
+        self.assertIsNone(text)
+
 def run_git(repo_path, *args):
     result = subprocess.run(
         ["git", "-C", str(repo_path), *args],
