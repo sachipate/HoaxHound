@@ -2,6 +2,7 @@ import unittest
 import tempfile
 import subprocess
 from pathlib import Path
+from unittest.mock import patch
 from engine.git_utils import get_diff, get_file_at_commit
 from engine.git_utils import GitOperationError, resolve_commit
 
@@ -119,7 +120,7 @@ class TestGitUtils(unittest.TestCase):
 
         self.assertEqual(self.baseline, resolved)
 
-    def resolve_commit_hash(self):
+    def test_resolve_commit_hash(self):
         resolved = resolve_commit(self.repo_path, self.baseline)
 
         self.assertEqual(self.baseline, resolved)
@@ -127,6 +128,27 @@ class TestGitUtils(unittest.TestCase):
     def test_resolve_invalid_commit(self):
         with self.assertRaises(GitOperationError):
             resolve_commit(self.repo_path, "nonexistent-commit")
+
+    def test_get_file_at_commit_unexpected_git_failure(self):
+        error = subprocess.CalledProcessError(
+            returncode=128,
+            cmd=["git", "show"],
+            stderr="Unexpected Git failure"
+        )
+
+        with patch(
+            "engine.git_utils.resolve_commit",
+            return_value=self.baseline
+        ), patch(
+            "engine.git_utils.subprocess.run",
+            side_effect=error
+        ):
+            with self.assertRaises(GitOperationError):
+                get_file_at_commit(
+                    self.repo_path,
+                    self.baseline,
+                    "example.py"
+                )
 
 def run_git(repo_path, *args):
     result = subprocess.run(
