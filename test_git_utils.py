@@ -261,6 +261,14 @@ class TestGitUtils(unittest.TestCase):
                     "example.py"
                 )
 
+    def test_file_exists_at_commit_invalid_commit(self):
+        with self.assertRaises(GitOperationError):
+            file_exists_at_commit(
+                self.repo_path,
+                "nonexistent-commit",
+                "example.py"
+            )
+
 def run_git(repo_path, *args):
     result = subprocess.run(
         ["git", "-C", str(repo_path), *args],
