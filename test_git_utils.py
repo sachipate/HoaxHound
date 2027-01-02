@@ -209,6 +209,22 @@ class TestGitUtils(unittest.TestCase):
 
         self.assertTrue(result)
 
+    def test_file_exists_at_commit_directory(self):
+        directory = self.repo_path / "sample"
+        directory.mkdir()
+
+        (directory / "example.py").write_text("print('hello')")
+
+        run_git(self.repo_path, "add", "sample")
+        run_git(self.repo_path, "commit", "-m", "test: add sample directory")
+
+        with self.assertRaises(GitOperationError):
+            file_exists_at_commit(
+                self.repo_path,
+                "HEAD",
+                "sample"
+            )
+
 def run_git(repo_path, *args):
     result = subprocess.run(
         ["git", "-C", str(repo_path), *args],
