@@ -225,6 +225,21 @@ class TestGitUtils(unittest.TestCase):
                 "sample"
             )
 
+    def test_file_exists_at_commit_special_filename(self):
+        special_path = self.repo_path / "[sample].py"
+        special_path.write_text("print('hello')")
+
+        run_git(self.repo_path, "add", "[sample].py")
+        run_git(self.repo_path, "commit", "-m", "test: add special filename")
+
+        result = file_exists_at_commit(
+            self.repo_path,
+            "HEAD",
+            "[sample].py"
+        )
+
+        self.assertTrue(result)
+
 def run_git(repo_path, *args):
     result = subprocess.run(
         ["git", "-C", str(repo_path), *args],
