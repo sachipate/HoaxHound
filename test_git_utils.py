@@ -4,7 +4,7 @@ import subprocess
 from pathlib import Path
 from unittest.mock import patch
 from engine.git_utils import get_diff, get_file_at_commit
-from engine.git_utils import GitOperationError, resolve_commit
+from engine.git_utils import GitOperationError, resolve_commit, file_exists_at_commit
 
 class TestGitUtils(unittest.TestCase):
     def setUp(self):
@@ -184,6 +184,15 @@ class TestGitUtils(unittest.TestCase):
                     self.baseline,
                     "example.py"
                 )
+
+    def test_file_exists_at_commit(self):
+        self.assertTrue(
+            file_exists_at_commit(
+                self.repo_path,
+                self.baseline,
+                "example.py"
+            )
+        )
 
 def run_git(repo_path, *args):
     result = subprocess.run(
