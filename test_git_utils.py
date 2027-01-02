@@ -286,6 +286,41 @@ class TestGitUtils(unittest.TestCase):
                 "link.py"
             )
 
+    def test_file_exists_at_commit_submodule(self):
+        with tempfile.TemporaryDirectory() as sub_temp_dir:
+            sub_repo=Path(sub_temp_dir)
+
+            run_git(sub_repo, "init")
+            run_git(sub_repo, "config", "user.name", "HoaxHound Test")
+            run_git(sub_repo, "config", "user.email", "test@hoaxhound.local")
+
+            (sub_repo / "sub.py").write_text("print('sub')\n", encoding="utf-8")
+            run_git(sub_repo, "add", "sub.py")
+            run_git(sub_repo, "commit", "-m", "Initial submodule commit")
+
+            subprocess.run(
+                [
+                    "git",
+                    "-c",
+                    "protocol.file.allow=always",
+                    "-C",
+                    str(self.repo_path),
+                    "submodule",
+                    "add",
+                    str(sub_repo),
+                    "sub_module",
+                ],
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+
+            run_git(self.repo_path, "add", ".gitmodules", "sub_module")
+            run_git(self.repo_path, "commit", "-m", "test: add submodule")
+
+            with self.assertRaises(GitOperationError):
+                file_exists_at_commit(self.repo_path, "HEAD", "sub_module")
+
 def run_git(repo_path, *args):
     result = subprocess.run(
         ["git", "-C", str(repo_path), *args],
