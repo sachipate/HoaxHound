@@ -196,7 +196,18 @@ class TestGitUtils(unittest.TestCase):
 
     def test_file_exists_at_commit_missing_file(self):
         result=file_exists_at_commit(self.repo_path, self.baseline, "nonexistent.py")
-        self.assertEqual(False, result)
+        self.assertFalse(result)
+
+    def test_file_exists_at_commit_empty_file(self):
+        empty_path=self.repo_path/"empty.py"
+        empty_path.touch()
+        
+        run_git(self.repo_path, "add", "empty.py")
+        run_git(self.repo_path, "commit", "-m", "Created empty.py")
+
+        result=file_exists_at_commit(self.repo_path, "HEAD", "empty.py")
+
+        self.assertTrue(result)
 
 def run_git(repo_path, *args):
     result = subprocess.run(
