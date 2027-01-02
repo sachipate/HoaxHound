@@ -321,6 +321,10 @@ class TestGitUtils(unittest.TestCase):
             with self.assertRaises(GitOperationError):
                 file_exists_at_commit(self.repo_path, "HEAD", "sub_module")
 
+    def test_file_exists_at_commit_empty_path(self):
+        with self.assertRaises(ValueError):
+            file_exists_at_commit(self.repo_path, "HEAD", "")
+
 def run_git(repo_path, *args):
     result = subprocess.run(
         ["git", "-C", str(repo_path), *args],

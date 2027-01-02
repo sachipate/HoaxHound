@@ -86,6 +86,9 @@ def resolve_commit(repo_path, commit):
         raise GitOperationError("Command takes too long") from e
 
 def file_exists_at_commit(repo_path, commit, file_path):
+    if file_path=="":
+        raise ValueError("Empty file path")
+    
     commit=resolve_commit(repo_path, commit)
 
     command = [
