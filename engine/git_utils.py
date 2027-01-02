@@ -1,4 +1,5 @@
 import subprocess
+from pathlib import PurePosixPath, PureWindowsPath
 
 def get_diff(repo_path, baseline, candidate="HEAD", target="commit"):
     if target == "commit":
@@ -86,8 +87,17 @@ def resolve_commit(repo_path, commit):
         raise GitOperationError("Command takes too long") from e
 
 def file_exists_at_commit(repo_path, commit, file_path):
-    if file_path=="":
-        raise ValueError("Empty file path")
+    if not file_path:
+        raise ValueError("File path cannot be empty")
+
+    posix_path = PurePosixPath(file_path)
+    windows_path = PureWindowsPath(file_path)
+
+    if posix_path.is_absolute() or windows_path.is_absolute():
+        raise ValueError("Absolute paths are not allowed")
+
+    if ".." in posix_path.parts or ".." in windows_path.parts:
+        raise ValueError("Path traversal is not allowed")
     
     commit=resolve_commit(repo_path, commit)
 
