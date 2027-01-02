@@ -240,6 +240,27 @@ class TestGitUtils(unittest.TestCase):
 
         self.assertTrue(result)
 
+    def test_file_exists_at_commit_unexpected_git_failure(self):
+        error = subprocess.CalledProcessError(
+            returncode=128,
+            cmd=["git", "ls-tree"],
+            stderr="Unexpected Git failure"
+        )
+
+        with patch(
+            "engine.git_utils.resolve_commit",
+            return_value=self.baseline
+        ), patch(
+            "engine.git_utils.subprocess.run",
+            side_effect=error
+        ):
+            with self.assertRaises(GitOperationError):
+                file_exists_at_commit(
+                    self.repo_path,
+                    self.baseline,
+                    "example.py"
+                )
+
 def run_git(repo_path, *args):
     result = subprocess.run(
         ["git", "-C", str(repo_path), *args],
