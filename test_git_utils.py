@@ -338,6 +338,21 @@ class TestGitUtils(unittest.TestCase):
         with self.assertRaises(ValueError):
             file_exists_at_commit(self.repo_path, "HEAD", r"C:\outside\file.py")
 
+    def test_file_exists_at_commit_nested_path(self):
+        nested_dir = self.repo_path / "pkg" / "subpkg"
+        nested_dir.mkdir(parents=True)
+
+        nested_file = nested_dir / "module.py"
+        nested_file.write_text('print("nested")\n', encoding="utf-8")
+
+        rel_path = "pkg/subpkg/module.py"
+        run_git(self.repo_path, "add", rel_path)
+        run_git(self.repo_path, "commit", "-m", "test: add nested file")
+
+        result = file_exists_at_commit(self.repo_path, "HEAD", rel_path)
+
+        self.assertTrue(result)
+
 def run_git(repo_path, *args):
     result = subprocess.run(
         ["git", "-C", str(repo_path), *args],
