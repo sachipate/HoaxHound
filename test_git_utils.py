@@ -269,6 +269,23 @@ class TestGitUtils(unittest.TestCase):
                 "example.py"
             )
 
+    def test_file_exists_at_commit_symlink(self):
+        target = self.repo_path / "example.py"
+        target.write_text("print('hello')")
+
+        link = self.repo_path / "link.py"
+        link.symlink_to(target.name)
+
+        run_git(self.repo_path, "add", "example.py", "link.py")
+        run_git(self.repo_path, "commit", "-m", "test: add symbolic link")
+
+        with self.assertRaises(GitOperationError):
+            file_exists_at_commit(
+                self.repo_path,
+                "HEAD",
+                "link.py"
+            )
+
 def run_git(repo_path, *args):
     result = subprocess.run(
         ["git", "-C", str(repo_path), *args],
