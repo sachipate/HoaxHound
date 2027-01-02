@@ -169,6 +169,22 @@ class TestGitUtils(unittest.TestCase):
                     "example.py"
                 )
 
+    def test_get_file_at_commit_missing_git(self):
+        error = FileNotFoundError("Git executable not found")
+        with patch(
+            "engine.git_utils.resolve_commit",
+            return_value=self.baseline
+        ), patch(
+            "engine.git_utils.subprocess.run",
+            side_effect=error
+        ):
+            with self.assertRaises(GitOperationError):
+                get_file_at_commit(
+                    self.repo_path,
+                    self.baseline,
+                    "example.py"
+                )
+
 def run_git(repo_path, *args):
     result = subprocess.run(
         ["git", "-C", str(repo_path), *args],
